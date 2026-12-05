@@ -209,12 +209,14 @@ class ChecklistRepository(
         imageUri: String? = null,
         requiredChecks: Int = 1,
         dueAt: Long? = null,
-        dueRecurrenceFrequency: ChecklistRecurrence? = null
+        dueRecurrenceFrequency: ChecklistRecurrence? = null,
+        link: String = ""
     ): Long {
         val item = ChecklistItem(
             checklistId = checklistId,
             title = title.trim(),
             description = description.trim(),
+            link = link.trim(),
             tags = normalizeTags(tags),
             imageUri = imageUri,
             isCompleted = false,

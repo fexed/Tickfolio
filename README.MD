@@ -10,8 +10,9 @@ carry the details that make it useful.
 
 - Create and manage checklists with a title, description, and themed icon.
 - Add checklist items with descriptions, multiple tags, completion state, and a
-  photo from the camera or gallery. Choose a coordinated preset color for each
-  tag; tag colors are shared across the app and included in Drive sync.
+  photo from the camera or gallery. Items can also include a web link with a
+  page preview. Choose a coordinated preset color for each tag; tag colors are
+  shared across the app and included in Drive sync.
 - Set an optional due date and time for each item and receive a notification
   when it is due. Notifications are scheduled locally and only sent for
   incomplete items; Android notification permission is requested when needed.
@@ -134,7 +135,7 @@ widget prompts you to choose which saved checklist to show; tap a checklist
 item to toggle its completion, or tap the header to open it in the app. The
 all-checklists widget shows a scrollable list; tap a row to open that checklist.
 
-The Room database has preserving migrations for schema versions 1 through 7.
+The Room database has preserving migrations for schema versions 1 through 8.
 Destructive fallback migration remains enabled for unsupported schema upgrades.
 
 ## Android backup and restore

@@ -166,6 +166,11 @@
     <string name="placeholder_item_title">e.g. Passport, Engine Oil, Clean Stove</string>
     <string name="label_item_description">Description &amp; Notes (optional)</string>
     <string name="placeholder_item_description">e.g. Check cold, level should be between min/max</string>
+    <string name="label_item_link">Link (optional)</string>
+    <string name="placeholder_item_link">https://example.com</string>
+    <string name="item_link_optional_description">Add a web link; a page preview appears on the item.</string>
+    <string name="error_item_link_invalid">Enter a valid http or https link.</string>
+    <string name="item_link_open_desc">Open link</string>
     <string name="label_item_tag">Tags</string>
     <string name="placeholder_item_tag">Add a tag</string>
     <string name="label_existing_tags">Available tags:</string>

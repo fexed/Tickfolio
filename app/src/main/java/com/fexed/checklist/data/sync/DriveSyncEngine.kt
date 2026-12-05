@@ -204,6 +204,7 @@ class DriveSyncEngine(
                     checklistId = checklistId,
                     title = record.title,
                     description = record.description,
+                    link = record.link.orEmpty(),
                     tags = record.tags.orEmpty().ifEmpty {
                         listOfNotNull(record.tag.takeIf(String::isNotBlank))
                     },

@@ -28,6 +28,8 @@ data class ChecklistItem(
     val checklistId: Long,
     val title: String,
     val description: String = "",
+    @ColumnInfo(defaultValue = "''")
+    val link: String = "",
     @ColumnInfo(name = "tag")
     val tags: List<String> = emptyList(),
     val imageUri: String? = null,

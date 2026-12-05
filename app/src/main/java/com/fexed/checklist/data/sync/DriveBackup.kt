@@ -83,7 +83,8 @@ data class ItemRecord(
     val position: Int,
     val createdAt: Long,
     val dueAt: Long? = null,
-    val dueRecurrenceFrequency: String? = null
+    val dueRecurrenceFrequency: String? = null,
+    val link: String? = null
 ) {
     companion object {
         fun from(item: ChecklistItem, checklistSyncId: String) = ItemRecord(
@@ -101,7 +102,8 @@ data class ItemRecord(
             position = item.position,
             createdAt = item.createdAt,
             dueAt = item.dueAt,
-            dueRecurrenceFrequency = item.dueRecurrenceFrequency
+            dueRecurrenceFrequency = item.dueRecurrenceFrequency,
+            link = item.link
         )
     }
 }

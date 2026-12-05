@@ -166,6 +166,11 @@
     <string name="placeholder_item_title">es. Passaporto, olio motore, pulire i fornelli</string>
     <string name="label_item_description">Descrizione e note (facoltative)</string>
     <string name="placeholder_item_description">es. Controllare a freddo: il livello deve essere tra min e max</string>
+    <string name="label_item_link">Link (facoltativo)</string>
+    <string name="placeholder_item_link">https://example.com</string>
+    <string name="item_link_optional_description">Aggiungi un link web: nell’elemento verrà mostrata un’anteprima.</string>
+    <string name="error_item_link_invalid">Inserisci un link http o https valido.</string>
+    <string name="item_link_open_desc">Apri link</string>
     <string name="label_item_tag">Tag</string>
     <string name="placeholder_item_tag">Aggiungi un tag</string>
     <string name="label_existing_tags">Tag disponibili:</string>

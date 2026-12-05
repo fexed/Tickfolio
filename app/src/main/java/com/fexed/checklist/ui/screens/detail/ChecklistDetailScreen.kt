@@ -632,10 +632,11 @@ fun ChecklistDetailScreen(
             tagColors = uiState.tagColors,
             onTagColorChange = viewModel::setTagColor,
             onDismiss = { showAddItemSheet = false },
-            onConfirm = { title, description, tags, imageUri, requiredChecks, dueAt, dueRecurrenceFrequency ->
+            onConfirm = { title, description, link, tags, imageUri, requiredChecks, dueAt, dueRecurrenceFrequency ->
                 viewModel.addItem(
                     title,
                     description,
+                    link,
                     tags,
                     imageUri,
                     requiredChecks,
@@ -660,11 +661,12 @@ fun ChecklistDetailScreen(
             tagColors = uiState.tagColors,
             onTagColorChange = viewModel::setTagColor,
             onDismiss = { editingItem = null },
-            onConfirm = { title, description, tags, imageUri, requiredChecks, dueAt, dueRecurrenceFrequency ->
+            onConfirm = { title, description, link, tags, imageUri, requiredChecks, dueAt, dueRecurrenceFrequency ->
                 viewModel.updateItem(
                     item,
                     title,
                     description,
+                    link,
                     tags,
                     imageUri,
                     requiredChecks,

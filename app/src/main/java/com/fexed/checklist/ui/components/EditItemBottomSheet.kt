@@ -73,8 +73,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
@@ -104,6 +104,7 @@ fun EditItemBottomSheet(
     onConfirm: (
         title: String,
         description: String,
+        link: String,
         tags: List<String>,
         imageUri: String?,
         requiredChecks: Int,
@@ -115,6 +116,7 @@ fun EditItemBottomSheet(
     val coroutineScope = rememberCoroutineScope()
     var title by remember { mutableStateOf(initialItem?.title ?: "") }
     var description by remember { mutableStateOf(initialItem?.description ?: "") }
+    var link by remember(initialItem?.syncId) { mutableStateOf(initialItem?.link.orEmpty()) }
     var tagInput by remember { mutableStateOf("") }
     var selectedTags by remember(initialItem?.syncId) {
         mutableStateOf(initialItem?.tags.orEmpty())
@@ -122,6 +124,7 @@ fun EditItemBottomSheet(
     var colorPickerTag by remember { mutableStateOf<String?>(null) }
     var imageUri by remember { mutableStateOf(initialItem?.imageUri) }
     var titleError by remember { mutableStateOf(false) }
+    var linkError by remember { mutableStateOf(false) }
     var requiredChecks by remember { mutableStateOf(initialItem?.requiredChecks?.toString() ?: "1") }
     var requiredChecksError by remember { mutableStateOf(false) }
     var dueAt by remember(initialItem?.syncId) { mutableStateOf(initialItem?.dueAt) }
@@ -204,6 +207,7 @@ fun EditItemBottomSheet(
     fun hasNewItemContent(): Boolean =
         title.isNotBlank() ||
             description.isNotBlank() ||
+            link.isNotBlank() ||
             tagInput.isNotBlank() ||
             selectedTags.isNotEmpty() ||
             imageUri != null ||
@@ -214,12 +218,14 @@ fun EditItemBottomSheet(
     fun saveItemIfValid(): Boolean {
         val checkCount = requiredChecks.toIntOrNull()
         titleError = title.isBlank()
+        linkError = link.isNotBlank() && !isSupportedChecklistLink(link)
         requiredChecksError = checkCount == null || checkCount < 1
-        if (titleError || checkCount == null || checkCount < 1) return false
+        if (titleError || linkError || checkCount == null || checkCount < 1) return false
 
         onConfirm(
             title.trim(),
             description.trim(),
+            link.trim(),
             normalizeTags(selectedTags + tagInput),
             imageUri,
             checkCount,
@@ -330,6 +336,41 @@ fun EditItemBottomSheet(
                     unfocusedBorderColor = MaterialTheme.colorScheme.outline
                 )
             )
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            OutlinedTextField(
+                value = link,
+                onValueChange = {
+                    link = it
+                    if (it.isBlank() || isSupportedChecklistLink(it)) linkError = false
+                },
+                label = { Text(stringResource(R.string.label_item_link)) },
+                placeholder = { Text(stringResource(R.string.placeholder_item_link)) },
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.None,
+                    keyboardType = KeyboardType.Uri
+                ),
+                isError = linkError,
+                supportingText = if (linkError) {
+                    { Text(stringResource(R.string.error_item_link_invalid)) }
+                } else {
+                    { Text(stringResource(R.string.item_link_optional_description)) }
+                },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outline
+                )
+            )
+            if (link.isNotBlank() && !linkError && isSupportedChecklistLink(link)) {
+                ChecklistLinkPreview(
+                    link = link.trim(),
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+            }
 
             Spacer(modifier = Modifier.height(10.dp))
 
@@ -742,6 +783,11 @@ fun EditItemBottomSheet(
     }
 }
 
+private fun isSupportedChecklistLink(value: String): Boolean {
+    val uri = runCatching { java.net.URI(value.trim()) }.getOrNull() ?: return false
+    return uri.scheme in setOf("http", "https") && !uri.host.isNullOrBlank()
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Preview(name = "New checklist item", showBackground = true)
 @Composable
@@ -754,7 +800,7 @@ private fun EditItemBottomSheetPreview() {
             ),
             availableTags = listOf("Essentials", "Documents", "Clothing"),
             onDismiss = {},
-            onConfirm = { _, _, _, _, _, _, _ -> }
+            onConfirm = { _, _, _, _, _, _, _, _ -> }
         )
     }
 

@@ -13,7 +13,7 @@ import com.fexed.checklist.data.model.SyncTombstone
 
 @Database(
     entities = [Checklist::class, ChecklistItem::class, SyncTombstone::class],
-    version = 7,
+    version = 8,
     exportSchema = false
 )
 @TypeConverters(TagListConverter::class)
@@ -90,6 +90,12 @@ abstract class ChecklistDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_7_8 = object : Migration(7, 8) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE checklist_items ADD COLUMN link TEXT NOT NULL DEFAULT ''")
+            }
+        }
+
         @Volatile
         private var INSTANCE: ChecklistDatabase? = null
 
@@ -106,7 +112,8 @@ abstract class ChecklistDatabase : RoomDatabase() {
                         MIGRATION_3_4,
                         MIGRATION_4_5,
                         MIGRATION_5_6,
-                        MIGRATION_6_7
+                        MIGRATION_6_7,
+                        MIGRATION_7_8
                     )
                     .fallbackToDestructiveMigration(dropAllTables = true)
                     .build()

@@ -104,6 +104,7 @@ class ChecklistDetailViewModel(
     fun addItem(
         title: String,
         description: String,
+        link: String,
         tags: List<String>,
         imageUri: String?,
         requiredChecks: Int,
@@ -112,14 +113,15 @@ class ChecklistDetailViewModel(
     ) {
         viewModelScope.launch {
             repository.addItem(
-                checklistId,
-                title,
-                description,
-                tags,
-                imageUri,
-                requiredChecks,
-                dueAt,
-                dueRecurrenceFrequency
+                checklistId = checklistId,
+                title = title,
+                description = description,
+                tags = tags,
+                imageUri = imageUri,
+                requiredChecks = requiredChecks,
+                dueAt = dueAt,
+                dueRecurrenceFrequency = dueRecurrenceFrequency,
+                link = link
             )
         }
     }
@@ -128,6 +130,7 @@ class ChecklistDetailViewModel(
         item: ChecklistItem,
         title: String,
         description: String,
+        link: String,
         tags: List<String>,
         imageUri: String?,
         requiredChecks: Int,
@@ -140,6 +143,7 @@ class ChecklistDetailViewModel(
                 item.copy(
                     title = title,
                     description = description,
+                    link = link,
                     tags = normalizeTags(tags),
                     imageUri = imageUri,
                     isCompleted = completedChecks >= requiredChecks,

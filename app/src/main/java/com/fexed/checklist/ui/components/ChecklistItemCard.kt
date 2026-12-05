@@ -90,6 +90,7 @@ fun ChecklistItemCard(
         item.requiredChecks
     )
     val isSingleLineItem = item.description.isBlank() &&
+        item.link.isBlank() &&
         item.tags.isEmpty() &&
         item.dueAt == null &&
         item.requiredChecks <= 1 &&
@@ -205,6 +206,13 @@ fun ChecklistItemCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(
                             alpha = if (item.isCompleted) 0.5f else 0.85f
                         )
+                    )
+                }
+
+                if (item.link.isNotBlank()) {
+                    ChecklistLinkPreview(
+                        link = item.link,
+                        modifier = Modifier.padding(top = 8.dp)
                     )
                 }
 
