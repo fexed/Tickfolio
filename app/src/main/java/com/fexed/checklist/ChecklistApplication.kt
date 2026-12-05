@@ -12,6 +12,9 @@ import com.fexed.checklist.data.recurrence.RecurringChecklistScheduler
 import com.fexed.checklist.data.sync.DriveSyncScheduler
 import com.fexed.checklist.data.repository.ChecklistRepository
 import com.fexed.checklist.data.wear.WearSync
+import com.fexed.checklist.shortcuts.ChecklistShortcut
+import com.fexed.checklist.shortcuts.ChecklistShortcutUpdater
+import com.fexed.checklist.ui.screens.overview.sortChecklists
 import com.fexed.checklist.util.SampleDataProvider
 import com.fexed.checklist.widget.ChecklistWidgetUpdater
 import kotlinx.coroutines.CoroutineScope
@@ -19,6 +22,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -47,6 +51,24 @@ class ChecklistApplication : Application() {
                 .debounce(1_000)
                 .collect {
                     publishWearSnapshot()
+                }
+        }
+        applicationScope.launch {
+            combine(repository.allChecklists, repository.userPreferences) { checklists, preferences ->
+                sortChecklists(
+                    checklists = checklists,
+                    option = preferences.checklistSortOption,
+                    ascending = preferences.checklistSortAscending
+                ).map { checklist ->
+                    ChecklistShortcut(
+                        id = checklist.checklist.id,
+                        title = checklist.checklist.title
+                    )
+                }
+            }
+                .distinctUntilChanged()
+                .collect { checklists ->
+                    ChecklistShortcutUpdater.update(this@ChecklistApplication, checklists)
                 }
         }
         applicationScope.launch {
