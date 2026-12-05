@@ -89,6 +89,11 @@ fun ChecklistItemCard(
         item.completedChecks,
         item.requiredChecks
     )
+    val isSingleLineItem = item.description.isBlank() &&
+        item.tags.isEmpty() &&
+        item.dueAt == null &&
+        item.requiredChecks <= 1 &&
+        item.imageUri.isNullOrBlank()
 
     val cardColor by animateColorAsState(
         targetValue = if (item.isCompleted) {
@@ -116,7 +121,11 @@ fun ChecklistItemCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 8.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.Top
+            verticalAlignment = if (isSingleLineItem) {
+                Alignment.CenterVertically
+            } else {
+                Alignment.Top
+            }
         ) {
             Box(
                 modifier = Modifier
