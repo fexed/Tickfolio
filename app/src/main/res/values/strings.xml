@@ -36,6 +36,9 @@
     <string name="unselect_all_checklists">Unselect all checklists</string>
     <string name="select_checklist_desc">Select checklist</string>
     <string name="deselect_checklist_desc">Deselect checklist</string>
+    <string name="pin_checklist">Pin checklist to top</string>
+    <string name="unpin_checklist">Unpin checklist</string>
+    <string name="pinned_checklist_desc">Pinned checklist</string>
     <string name="search_hint_overview">Search title, items, tags…</string>
     <string name="clear_search_desc">Clear search</string>
     <string name="close_search_desc">Close Search</string>

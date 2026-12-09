@@ -288,6 +288,10 @@ class ChecklistRepository(
         appPreferences.setChecklistSortAscending(ascending)
     }
 
+    suspend fun setPinnedChecklistId(id: Long?) {
+        appPreferences.setPinnedChecklistId(id)
+    }
+
     suspend fun setTagColor(tag: String, colorArgb: Int) {
         appPreferences.setTagColor(tag, colorArgb)
     }

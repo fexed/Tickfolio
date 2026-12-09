@@ -122,4 +122,47 @@ class ChecklistSortingTest {
                 .map { it.checklist.title }
         )
     }
+
+    @Test
+    fun pinnedChecklistStaysFirstRegardlessOfSortOrder() {
+        val source = listOf(
+            checklist(1, "Bravo"),
+            checklist(2, "alpha"),
+            checklist(3, "Charlie")
+        )
+
+        assertEquals(
+            listOf("Charlie", "alpha", "Bravo"),
+            sortChecklists(
+                source,
+                ChecklistSortOption.TITLE,
+                ascending = true,
+                pinnedChecklistId = 3
+            ).map { it.checklist.title }
+        )
+        assertEquals(
+            listOf("Charlie", "Bravo", "alpha"),
+            sortChecklists(
+                source,
+                ChecklistSortOption.TITLE,
+                ascending = false,
+                pinnedChecklistId = 3
+            ).map { it.checklist.title }
+        )
+    }
+
+    @Test
+    fun missingPinnedChecklistDoesNotChangeSortOrder() {
+        val source = listOf(checklist(1, "Bravo"), checklist(2, "alpha"))
+
+        assertEquals(
+            listOf("alpha", "Bravo"),
+            sortChecklists(
+                source,
+                ChecklistSortOption.TITLE,
+                ascending = true,
+                pinnedChecklistId = 99
+            ).map { it.checklist.title }
+        )
+    }
 }

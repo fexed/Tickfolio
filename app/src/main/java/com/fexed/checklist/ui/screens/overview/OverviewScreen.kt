@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Today
@@ -170,6 +171,29 @@ fun OverviewScreen(
                                 ),
                                 tint = MaterialTheme.colorScheme.onBackground
                             )
+                        }
+                        if (selectedChecklistIds.size == 1) {
+                            val selectedChecklistId = selectedChecklistIds.single()
+                            val isPinned = uiState.userPreferences.pinnedChecklistId == selectedChecklistId
+                            IconButton(
+                                onClick = {
+                                    viewModel.setPinnedChecklist(
+                                        if (isPinned) null else selectedChecklistId
+                                    )
+                                }
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.PushPin,
+                                    contentDescription = stringResource(
+                                        if (isPinned) R.string.unpin_checklist else R.string.pin_checklist
+                                    ),
+                                    tint = if (isPinned) {
+                                        MaterialTheme.colorScheme.primary
+                                    } else {
+                                        MaterialTheme.colorScheme.onBackground
+                                    }
+                                )
+                            }
                         }
                         IconButton(onClick = { showDeleteSelectedDialog = true }) {
                             Icon(
@@ -433,6 +457,8 @@ fun OverviewScreen(
                         ChecklistCard(
                             checklistWithItems = checklistWithItems,
                             isSelected = checklistWithItems.checklist.id in selectedChecklistIds,
+                            isPinned = checklistWithItems.checklist.id ==
+                                uiState.userPreferences.pinnedChecklistId,
                             onClick = {
                                 val id = checklistWithItems.checklist.id
                                 if (selectedChecklistIds.isNotEmpty()) {

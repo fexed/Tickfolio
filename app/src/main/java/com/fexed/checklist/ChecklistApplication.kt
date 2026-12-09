@@ -58,7 +58,8 @@ class ChecklistApplication : Application() {
                 sortChecklists(
                     checklists = checklists,
                     option = preferences.checklistSortOption,
-                    ascending = preferences.checklistSortAscending
+                    ascending = preferences.checklistSortAscending,
+                    pinnedChecklistId = preferences.pinnedChecklistId
                 ).map { checklist ->
                     ChecklistShortcut(
                         id = checklist.checklist.id,

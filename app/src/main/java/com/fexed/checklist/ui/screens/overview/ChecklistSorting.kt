@@ -7,7 +7,8 @@ import java.util.Locale
 internal fun sortChecklists(
     checklists: List<ChecklistWithItems>,
     option: ChecklistSortOption,
-    ascending: Boolean
+    ascending: Boolean,
+    pinnedChecklistId: Long? = null
 ): List<ChecklistWithItems> {
     val direction = if (ascending) 1 else -1
     val titleComparator = compareBy<ChecklistWithItems> {
@@ -34,5 +35,9 @@ internal fun sortChecklists(
             it.checklist.lastOpenedAt
         }.let { if (ascending) it else it.reversed() }.thenComparing(titleComparator)
     }
-    return checklists.sortedWith(comparator)
+    val sorted = checklists.sortedWith(comparator)
+    val pinned = pinnedChecklistId?.let { id ->
+        sorted.firstOrNull { it.checklist.id == id }
+    } ?: return sorted
+    return listOf(pinned) + sorted.filterNot { it.checklist.id == pinned.checklist.id }
 }

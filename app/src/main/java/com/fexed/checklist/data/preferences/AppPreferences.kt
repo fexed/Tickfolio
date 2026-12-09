@@ -58,7 +58,8 @@ data class UserPreferences(
     val driveSyncError: String? = null,
     val checklistSortOption: ChecklistSortOption = ChecklistSortOption.LAST_OPENED,
     val checklistSortAscending: Boolean = false,
-    val tagColors: Map<String, TagColorRecord> = emptyMap()
+    val tagColors: Map<String, TagColorRecord> = emptyMap(),
+    val pinnedChecklistId: Long? = null
 )
 
 class AppPreferences(private val context: Context) {
@@ -75,6 +76,7 @@ class AppPreferences(private val context: Context) {
         val KEY_DRIVE_SYNC_ERROR = stringPreferencesKey("drive_sync_error")
         val KEY_CHECKLIST_SORT_OPTION = stringPreferencesKey("checklist_sort_option")
         val KEY_CHECKLIST_SORT_ASCENDING = booleanPreferencesKey("checklist_sort_ascending")
+        val KEY_PINNED_CHECKLIST_ID = longPreferencesKey("pinned_checklist_id")
         val KEY_TAG_COLORS = stringPreferencesKey("tag_colors")
         val KEY_MY_DAY_DATE = stringPreferencesKey("my_day_date")
         val KEY_MY_DAY_ITEM_SYNC_IDS = stringPreferencesKey("my_day_item_sync_ids")
@@ -120,7 +122,8 @@ class AppPreferences(private val context: Context) {
             checklistSortAscending = prefs[KEY_CHECKLIST_SORT_ASCENDING] ?: false,
             tagColors = prefs[KEY_TAG_COLORS]?.let {
                 gson.fromJson<Map<String, TagColorRecord>>(it, tagColorsType).orEmpty()
-            }.orEmpty()
+            }.orEmpty(),
+            pinnedChecklistId = prefs[KEY_PINNED_CHECKLIST_ID]
         )
     }
 
@@ -197,6 +200,16 @@ class AppPreferences(private val context: Context) {
     suspend fun setChecklistSortAscending(ascending: Boolean) {
         context.dataStore.edit { prefs ->
             prefs[KEY_CHECKLIST_SORT_ASCENDING] = ascending
+        }
+    }
+
+    suspend fun setPinnedChecklistId(id: Long?) {
+        context.dataStore.edit { prefs ->
+            if (id == null) {
+                prefs.remove(KEY_PINNED_CHECKLIST_ID)
+            } else {
+                prefs[KEY_PINNED_CHECKLIST_ID] = id
+            }
         }
     }
 

@@ -60,7 +60,8 @@ class OverviewViewModel(
             checklists = sortChecklists(
                 checklists = filtered,
                 option = prefs.checklistSortOption,
-                ascending = prefs.checklistSortAscending
+                ascending = prefs.checklistSortAscending,
+                pinnedChecklistId = prefs.pinnedChecklistId
             ),
             searchQuery = query,
             userPreferences = prefs,
@@ -85,6 +86,12 @@ class OverviewViewModel(
     fun setChecklistSortAscending(ascending: Boolean) {
         viewModelScope.launch {
             repository.setChecklistSortAscending(ascending)
+        }
+    }
+
+    fun setPinnedChecklist(id: Long?) {
+        viewModelScope.launch {
+            repository.setPinnedChecklistId(id)
         }
     }
 
