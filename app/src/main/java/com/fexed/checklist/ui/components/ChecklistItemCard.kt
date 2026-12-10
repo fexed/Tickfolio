@@ -109,6 +109,14 @@ fun ChecklistItemCard(
     Card(
         modifier = modifier
             .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .semantics {
+                contentDescription = checkControlDescription
+                stateDescription = checkControlState
+            }
+            .clickable(role = Role.Checkbox) {
+                onProgressChange(if (item.isCompleted) 0 else item.completedChecks + 1)
+            }
             .border(
                 width = 1.dp,
                 color = MaterialTheme.colorScheme.outline.copy(alpha = if (item.isCompleted) 0.2f else 0.45f),
@@ -132,15 +140,7 @@ fun ChecklistItemCard(
                 modifier = Modifier
                     .padding(top = 2.dp)
                     .size(40.dp)
-                    .clip(RoundedCornerShape(20.dp))
-                    .semantics {
-                        contentDescription = checkControlDescription
-                        role = Role.Checkbox
-                        stateDescription = checkControlState
-                    }
-                    .clickable {
-                        onProgressChange(if (item.isCompleted) 0 else item.completedChecks + 1)
-                    },
+                    .clip(RoundedCornerShape(20.dp)),
                 contentAlignment = Alignment.Center
             ) {
                 if (item.isCompleted) {
@@ -182,9 +182,6 @@ fun ChecklistItemCard(
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .clickable {
-                        onProgressChange(if (item.isCompleted) 0 else item.completedChecks + 1)
-                    }
                     .padding(vertical = 4.dp, horizontal = 4.dp)
             ) {
                 Text(
