@@ -46,6 +46,12 @@ enum class ChecklistSortOption {
     LAST_OPENED
 }
 
+enum class ChecklistItemSortOption {
+    NAME,
+    CREATED,
+    TAG
+}
+
 data class UserPreferences(
     val startPage: StartPageOption,
     val themeMode: ThemeMode,
@@ -59,7 +65,8 @@ data class UserPreferences(
     val checklistSortOption: ChecklistSortOption = ChecklistSortOption.LAST_OPENED,
     val checklistSortAscending: Boolean = false,
     val tagColors: Map<String, TagColorRecord> = emptyMap(),
-    val pinnedChecklistId: Long? = null
+    val pinnedChecklistId: Long? = null,
+    val checklistItemSortOption: ChecklistItemSortOption = ChecklistItemSortOption.CREATED
 )
 
 class AppPreferences(private val context: Context) {
@@ -77,6 +84,7 @@ class AppPreferences(private val context: Context) {
         val KEY_CHECKLIST_SORT_OPTION = stringPreferencesKey("checklist_sort_option")
         val KEY_CHECKLIST_SORT_ASCENDING = booleanPreferencesKey("checklist_sort_ascending")
         val KEY_PINNED_CHECKLIST_ID = longPreferencesKey("pinned_checklist_id")
+        val KEY_CHECKLIST_ITEM_SORT_OPTION = stringPreferencesKey("checklist_item_sort_option")
         val KEY_TAG_COLORS = stringPreferencesKey("tag_colors")
         val KEY_MY_DAY_DATE = stringPreferencesKey("my_day_date")
         val KEY_MY_DAY_ITEM_SYNC_IDS = stringPreferencesKey("my_day_item_sync_ids")
@@ -107,6 +115,13 @@ class AppPreferences(private val context: Context) {
         } catch (_: IllegalArgumentException) {
             ChecklistSortOption.LAST_OPENED
         }
+        val checklistItemSortOption = try {
+            ChecklistItemSortOption.valueOf(
+                prefs[KEY_CHECKLIST_ITEM_SORT_OPTION] ?: ChecklistItemSortOption.CREATED.name
+            )
+        } catch (_: IllegalArgumentException) {
+            ChecklistItemSortOption.CREATED
+        }
 
         UserPreferences(
             startPage = startPage,
@@ -123,7 +138,8 @@ class AppPreferences(private val context: Context) {
             tagColors = prefs[KEY_TAG_COLORS]?.let {
                 gson.fromJson<Map<String, TagColorRecord>>(it, tagColorsType).orEmpty()
             }.orEmpty(),
-            pinnedChecklistId = prefs[KEY_PINNED_CHECKLIST_ID]
+            pinnedChecklistId = prefs[KEY_PINNED_CHECKLIST_ID],
+            checklistItemSortOption = checklistItemSortOption
         )
     }
 
@@ -210,6 +226,12 @@ class AppPreferences(private val context: Context) {
             } else {
                 prefs[KEY_PINNED_CHECKLIST_ID] = id
             }
+        }
+    }
+
+    suspend fun setChecklistItemSortOption(option: ChecklistItemSortOption) {
+        context.dataStore.edit { prefs ->
+            prefs[KEY_CHECKLIST_ITEM_SORT_OPTION] = option.name
         }
     }
 

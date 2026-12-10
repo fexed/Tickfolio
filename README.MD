@@ -23,6 +23,8 @@ carry the details that make it useful.
 - Use My Day to focus on overdue and due-today items across checklists, and add
   personal task selections that remain saved for the day.
 - Search checklists and filter checklist items by text, tag, or completion.
+- Sort checklist items by name, creation time, or tag. Available tag filters
+  remain alphabetically ordered.
 - Sort checklists by title, due date, last edit, creation date, or last opened
   time in either ascending or descending order; the chosen sort is remembered.
 - Long-press a checklist in the overview to select multiple checklists for deletion.

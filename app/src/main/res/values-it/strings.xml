@@ -109,6 +109,9 @@
     <!-- Schermata dei dettagli della checklist -->
     <string name="search_items_hint">Filtra gli elementi…</string>
     <string name="search_items_desc">Cerca elementi</string>
+    <string name="item_sort_by_name">Ordina per nome</string>
+    <string name="item_sort_by_creation">Ordina per creazione</string>
+    <string name="item_sort_by_tag">Ordina per tag</string>
     <string name="menu_desc">Menu</string>
     <string name="action_show_all">Mostra tutto</string>
     <string name="action_hide_completed">Nascondi completati</string>

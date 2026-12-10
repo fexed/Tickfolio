@@ -8,6 +8,7 @@ import com.fexed.checklist.data.model.ChecklistWithItems
 import com.fexed.checklist.data.model.normalizeTags
 import com.fexed.checklist.data.preferences.AppPreferences
 import com.fexed.checklist.data.preferences.ChecklistSortOption
+import com.fexed.checklist.data.preferences.ChecklistItemSortOption
 import com.fexed.checklist.data.preferences.MyDaySelection
 import com.fexed.checklist.data.preferences.StartPageOption
 import com.fexed.checklist.data.preferences.TagColorRecord
@@ -290,6 +291,10 @@ class ChecklistRepository(
 
     suspend fun setPinnedChecklistId(id: Long?) {
         appPreferences.setPinnedChecklistId(id)
+    }
+
+    suspend fun setChecklistItemSortOption(option: ChecklistItemSortOption) {
+        appPreferences.setChecklistItemSortOption(option)
     }
 
     suspend fun setTagColor(tag: String, colorArgb: Int) {

@@ -109,6 +109,9 @@
     <!-- Checklist Detail Screen -->
     <string name="search_items_hint">Filter items…</string>
     <string name="search_items_desc">Search items</string>
+    <string name="item_sort_by_name">Sort by name</string>
+    <string name="item_sort_by_creation">Sort by creation</string>
+    <string name="item_sort_by_tag">Sort by tag</string>
     <string name="menu_desc">Menu</string>
     <string name="action_show_all">Show all</string>
     <string name="action_hide_completed">Hide completed</string>

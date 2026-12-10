@@ -34,6 +34,7 @@ import androidx.compose.material.icons.automirrored.filled.PlaylistAddCheck
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Alarm
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DoneAll
 import androidx.compose.material.icons.filled.Edit
@@ -90,6 +91,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.fexed.checklist.R
 import com.fexed.checklist.data.model.ChecklistItem
+import com.fexed.checklist.data.preferences.ChecklistItemSortOption
 import com.fexed.checklist.ui.components.ChecklistItemCard
 import com.fexed.checklist.ui.components.EditChecklistDialog
 import com.fexed.checklist.ui.components.EditItemBottomSheet
@@ -226,6 +228,31 @@ fun ChecklistDetailScreen(
                             expanded = menuExpanded,
                             onDismissRequest = { menuExpanded = false }
                         ) {
+                            ChecklistItemSortOption.values().forEach { option ->
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(
+                                            stringResource(
+                                                when (option) {
+                                                    ChecklistItemSortOption.NAME -> R.string.item_sort_by_name
+                                                    ChecklistItemSortOption.CREATED -> R.string.item_sort_by_creation
+                                                    ChecklistItemSortOption.TAG -> R.string.item_sort_by_tag
+                                                }
+                                            )
+                                        )
+                                    },
+                                    onClick = {
+                                        viewModel.setItemSortOption(option)
+                                        menuExpanded = false
+                                    },
+                                    trailingIcon = {
+                                        if (uiState.itemSortOption == option) {
+                                            Icon(Icons.Default.Check, contentDescription = null)
+                                        }
+                                    }
+                                )
+                            }
+                            androidx.compose.material3.HorizontalDivider()
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.menu_uncheck_all)) },
                                 leadingIcon = { Icon(Icons.Default.RestartAlt, contentDescription = null) },

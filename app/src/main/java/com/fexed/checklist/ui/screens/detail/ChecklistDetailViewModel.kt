@@ -8,6 +8,7 @@ import com.fexed.checklist.data.model.ChecklistRecurrence
 import com.fexed.checklist.data.model.ChecklistWithItems
 import com.fexed.checklist.data.model.normalizeTags
 import com.fexed.checklist.data.preferences.TagColorRecord
+import com.fexed.checklist.data.preferences.ChecklistItemSortOption
 import com.fexed.checklist.data.repository.ChecklistRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -22,12 +23,13 @@ data class DetailUiState(
     val searchQuery: String = "",
     val tagColors: Map<String, TagColorRecord> = emptyMap(),
     val hideCompleted: Boolean = false,
+    val itemSortOption: ChecklistItemSortOption = ChecklistItemSortOption.CREATED,
     val isLoading: Boolean = true
 ) {
     val filteredItems: List<ChecklistItem>
         get() {
             val items = checklistWithItems?.items ?: emptyList()
-            return items.filter { item ->
+            val filtered = items.filter { item ->
                 val matchesTag = selectedTag == null || item.tags.any {
                     it.equals(selectedTag, ignoreCase = true)
                 }
@@ -38,6 +40,7 @@ data class DetailUiState(
                 val matchesHideCompleted = !hideCompleted || !item.isCompleted
                 matchesTag && matchesSearch && matchesHideCompleted
             }
+            return sortChecklistItems(filtered, itemSortOption)
         }
 }
 
@@ -69,6 +72,7 @@ class ChecklistDetailViewModel(
             searchQuery = query,
             tagColors = preferences.tagColors,
             hideCompleted = hideComp,
+            itemSortOption = preferences.checklistItemSortOption,
             isLoading = false
         )
     }.stateIn(
@@ -93,6 +97,12 @@ class ChecklistDetailViewModel(
 
     fun toggleHideCompleted() {
         _hideCompleted.value = !_hideCompleted.value
+    }
+
+    fun setItemSortOption(option: ChecklistItemSortOption) {
+        viewModelScope.launch {
+            repository.setChecklistItemSortOption(option)
+        }
     }
 
     fun setItemCheckCount(id: Long, completedChecks: Int) {
