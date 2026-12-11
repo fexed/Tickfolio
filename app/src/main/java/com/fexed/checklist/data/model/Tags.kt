@@ -10,7 +10,7 @@ fun normalizeTags(tags: List<String>): List<String> {
             uniqueTags.putIfAbsent(tag.lowercase(Locale.ROOT), tag)
         }
     }
-    return uniqueTags.values.toList()
+    return uniqueTags.toSortedMap().values.toList()
 }
 
 fun tagKey(tag: String): String = tag.trim().lowercase(Locale.ROOT)

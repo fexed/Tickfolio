@@ -62,6 +62,7 @@ import com.fexed.checklist.R
 import coil.compose.AsyncImage
 import com.fexed.checklist.data.model.ChecklistItem
 import com.fexed.checklist.data.model.ChecklistRecurrence
+import com.fexed.checklist.data.model.normalizeTags
 import com.fexed.checklist.data.preferences.TagColorRecord
 import com.fexed.checklist.data.preferences.ThemeMode
 import com.fexed.checklist.ui.theme.ChecklistTheme
@@ -308,7 +309,7 @@ fun ChecklistItemCard(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        item.tags.forEach { tag ->
+                        normalizeTags(item.tags).forEach { tag ->
                             TagChip(
                                 tag = tag,
                                 colorArgb = tagColorFor(tag, tagColors)

@@ -61,6 +61,18 @@ class ChecklistModelTest {
     }
 
     @Test
+    fun checklistWithItems_sortsTagsCaseInsensitively() {
+        val items = listOf(
+            ChecklistItem(id = 1, checklistId = 1, title = "Item", tags = listOf("zebra", "apple", "Banana"))
+        )
+
+        assertEquals(
+            listOf("apple", "Banana", "zebra"),
+            ChecklistWithItems(Checklist(id = 1, title = "Trip"), items).tags
+        )
+    }
+
+    @Test
     fun checklistWithItems_emptyList_hasZeroProgress() {
         val checklist = Checklist(id = 2, title = "Empty")
         val checklistWithItems = ChecklistWithItems(checklist = checklist, items = emptyList())

@@ -10,7 +10,14 @@ class TagListConverterTest {
     fun serializesAndDeduplicatesMultipleTags() {
         val stored = converter.toStorage(listOf(" Travel ", "Kitchen", "travel", ""))
 
-        assertEquals(listOf("Travel", "Kitchen"), converter.fromStorage(stored))
+        assertEquals(listOf("Kitchen", "Travel"), converter.fromStorage(stored))
+    }
+
+    @Test
+    fun serializesTagsInCaseInsensitiveAlphabeticalOrder() {
+        val stored = converter.toStorage(listOf("zebra", "apple", "Banana"))
+
+        assertEquals(listOf("apple", "Banana", "zebra"), converter.fromStorage(stored))
     }
 
     @Test

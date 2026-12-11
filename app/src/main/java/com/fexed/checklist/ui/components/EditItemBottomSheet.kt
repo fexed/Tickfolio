@@ -417,7 +417,7 @@ fun EditItemBottomSheet(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    selectedTags.forEach { selectedTag ->
+                    normalizeTags(selectedTags).forEach { selectedTag ->
                         TagChip(
                             tag = selectedTag,
                             colorArgb = tagColorFor(selectedTag, tagColors),
