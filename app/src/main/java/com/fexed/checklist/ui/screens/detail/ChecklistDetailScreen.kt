@@ -47,6 +47,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material3.AlertDialog
 import androidx.core.content.ContextCompat
 import com.fexed.checklist.ChecklistApplication
@@ -121,8 +122,11 @@ fun ChecklistDetailScreen(
     var showEditChecklistDialog by remember { mutableStateOf(false) }
     var showReminderDialog by remember { mutableStateOf(false) }
     var showDeleteConfirmDialog by remember { mutableStateOf(false) }
+    var showDeleteSelectedItemsDialog by remember { mutableStateOf(false) }
+    var selectedItemIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
     var searchActive by remember { mutableStateOf(false) }
     var menuExpanded by remember { mutableStateOf(false) }
+    val isItemSelectionMode = selectedItemIds.isNotEmpty()
 
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions()
@@ -144,6 +148,15 @@ fun ChecklistDetailScreen(
 
     val checklistWithItems = uiState.checklistWithItems
     val checklist = checklistWithItems?.checklist
+    val visibleItems = uiState.filteredItems
+    val visibleItemIds = visibleItems.map { it.id }
+    val selectedItems = checklistWithItems?.items
+        ?.filter { it.id in selectedItemIds }
+        .orEmpty()
+    val allSelectedItemsCompleted = selectedItems.isNotEmpty() &&
+        selectedItems.all { it.isCompleted }
+    val allVisibleItemsSelected = visibleItemIds.isNotEmpty() &&
+        visibleItemIds.all { it in selectedItemIds }
 
     fun requestDueDateNotificationPermissionIfNeeded(dueAt: Long?) {
         if (dueAt != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
@@ -163,36 +176,128 @@ fun ChecklistDetailScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (checklist != null) {
-                            Icon(
-                                imageVector = IconHelper.getIcon(checklist.iconName),
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier
-                                    .padding(end = 8.dp)
-                                    .size(24.dp)
-                            )
-                            Text(
-                                text = checklist.title,
-                                style = MaterialTheme.typography.titleLarge,
-                                color = MaterialTheme.colorScheme.onBackground,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
+                    if (isItemSelectionMode) {
+                        Text(
+                            text = stringResource(
+                                R.string.selected_checklist_items_count,
+                                selectedItemIds.size
+                            ),
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.onBackground
+                        )
+                    } else {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            if (checklist != null) {
+                                Icon(
+                                    imageVector = IconHelper.getIcon(checklist.iconName),
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier
+                                        .padding(end = 8.dp)
+                                        .size(24.dp)
+                                )
+                                Text(
+                                    text = checklist.title,
+                                    style = MaterialTheme.typography.titleLarge,
+                                    color = MaterialTheme.colorScheme.onBackground,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
                         }
                     }
                 },
                 navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
+                    IconButton(
+                        onClick = {
+                            if (isItemSelectionMode) {
+                                selectedItemIds = emptySet()
+                            } else {
+                                onNavigateBack()
+                            }
+                        }
+                    ) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.action_back),
+                            imageVector = if (isItemSelectionMode) {
+                                Icons.Default.Clear
+                            } else {
+                                Icons.AutoMirrored.Filled.ArrowBack
+                            },
+                            contentDescription = stringResource(
+                                if (isItemSelectionMode) {
+                                    R.string.clear_item_selection
+                                } else {
+                                    R.string.action_back
+                                }
+                            ),
                             tint = MaterialTheme.colorScheme.onBackground
                         )
                     }
                 },
                 actions = {
+                    if (isItemSelectionMode) {
+                        IconButton(
+                            onClick = {
+                                selectedItemIds = if (allVisibleItemsSelected) {
+                                    emptySet()
+                                } else {
+                                    selectedItemIds + visibleItemIds
+                                }
+                            },
+                            enabled = visibleItemIds.isNotEmpty()
+                        ) {
+                            Icon(
+                                imageVector = if (allVisibleItemsSelected) {
+                                    Icons.Default.Clear
+                                } else {
+                                    Icons.Default.Checklist
+                                },
+                                contentDescription = stringResource(
+                                    if (allVisibleItemsSelected) {
+                                        R.string.unselect_all_checklist_items
+                                    } else {
+                                        R.string.select_all_checklist_items
+                                    }
+                                ),
+                                tint = MaterialTheme.colorScheme.onBackground
+                            )
+                        }
+                        if (selectedItems.size > 1) {
+                            IconButton(
+                                onClick = {
+                                    viewModel.setItemsCompleted(
+                                        selectedItems,
+                                        completed = !allSelectedItemsCompleted
+                                    )
+                                }
+                            ) {
+                                Icon(
+                                    imageVector = if (allSelectedItemsCompleted) {
+                                        Icons.Default.RestartAlt
+                                    } else {
+                                        Icons.Default.DoneAll
+                                    },
+                                    contentDescription = stringResource(
+                                        if (allSelectedItemsCompleted) {
+                                            R.string.untick_selected_checklist_items_desc
+                                        } else {
+                                            R.string.tick_selected_checklist_items_desc
+                                        }
+                                    ),
+                                    tint = MaterialTheme.colorScheme.onBackground
+                                )
+                            }
+                        }
+                        IconButton(onClick = { showDeleteSelectedItemsDialog = true }) {
+                            Icon(
+                                imageVector = Icons.Default.Delete,
+                                contentDescription = stringResource(
+                                    R.string.delete_selected_checklist_items_desc
+                                ),
+                                tint = MaterialTheme.colorScheme.error
+                            )
+                        }
+                    } else {
                     // Search toggle
                     IconButton(onClick = {
                         searchActive = !searchActive
@@ -362,6 +467,7 @@ fun ChecklistDetailScreen(
                             )
                         }
                     }
+                    }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.background
@@ -369,13 +475,15 @@ fun ChecklistDetailScreen(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(
-                onClick = { showAddItemSheet = true },
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-                shape = CircleShape
-            ) {
-                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.fab_add_item))
+            if (!isItemSelectionMode) {
+                FloatingActionButton(
+                    onClick = { showAddItemSheet = true },
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    shape = CircleShape
+                ) {
+                    Icon(Icons.Default.Add, contentDescription = stringResource(R.string.fab_add_item))
+                }
             }
         }
     ) { innerPadding ->
@@ -586,7 +694,7 @@ fun ChecklistDetailScreen(
                 }
 
                 // Items list
-                val itemsToShow = uiState.filteredItems
+                val itemsToShow = visibleItems
                 if (itemsToShow.isEmpty()) {
                     Box(
                         modifier = Modifier
@@ -633,11 +741,33 @@ fun ChecklistDetailScreen(
                         ) { item ->
                             ChecklistItemCard(
                                 item = item,
+                                isSelected = item.id in selectedItemIds,
+                                onSelectionClick = if (isItemSelectionMode) {
+                                    {
+                                        selectedItemIds = if (item.id in selectedItemIds) {
+                                            selectedItemIds - item.id
+                                        } else {
+                                            selectedItemIds + item.id
+                                        }
+                                    }
+                                } else {
+                                    null
+                                },
+                                onLongClick = {
+                                    selectedItemIds = if (item.id in selectedItemIds) {
+                                        selectedItemIds - item.id
+                                    } else {
+                                        selectedItemIds + item.id
+                                    }
+                                },
                                 onProgressChange = { completedChecks ->
                                     viewModel.setItemCheckCount(item.id, completedChecks)
                                 },
                                 onEdit = { editingItem = item },
-                                onDelete = { viewModel.deleteItem(item.id) },
+                                onDelete = {
+                                    viewModel.deleteItem(item.id)
+                                    selectedItemIds = selectedItemIds - item.id
+                                },
                                 onViewImage = { imagePath ->
                                     viewingImageItem = Pair(imagePath, item.title)
                                 },
@@ -752,6 +882,47 @@ fun ChecklistDetailScreen(
             dismissButton = {
                 TextButton(onClick = { showDeleteConfirmDialog = false }) {
                     Text(stringResource(R.string.action_cancel), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            },
+            containerColor = MaterialTheme.colorScheme.surface,
+            shape = RoundedCornerShape(16.dp)
+        )
+    }
+
+    if (showDeleteSelectedItemsDialog) {
+        AlertDialog(
+            onDismissRequest = { showDeleteSelectedItemsDialog = false },
+            title = {
+                Text(stringResource(R.string.dialog_title_delete_selected_checklist_items))
+            },
+            text = {
+                Text(
+                    stringResource(
+                        R.string.dialog_msg_delete_selected_checklist_items,
+                        selectedItemIds.size
+                    )
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        viewModel.deleteItems(selectedItemIds)
+                        selectedItemIds = emptySet()
+                        showDeleteSelectedItemsDialog = false
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error
+                    )
+                ) {
+                    Text(stringResource(R.string.action_delete))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteSelectedItemsDialog = false }) {
+                    Text(
+                        stringResource(R.string.action_cancel),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             },
             containerColor = MaterialTheme.colorScheme.surface,

@@ -3,9 +3,11 @@ package com.fexed.checklist.ui.components
 import android.text.format.DateUtils
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -48,6 +50,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.platform.LocalContext
@@ -66,7 +69,7 @@ import com.fexed.checklist.util.RecurrenceSchedule
 import java.io.File
 
 @Composable
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 fun ChecklistItemCard(
     item: ChecklistItem,
     onProgressChange: (Int) -> Unit,
@@ -74,7 +77,10 @@ fun ChecklistItemCard(
     onDelete: () -> Unit,
     onViewImage: (String) -> Unit,
     tagColors: Map<String, TagColorRecord> = emptyMap(),
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isSelected: Boolean = false,
+    onSelectionClick: (() -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     var menuExpanded by remember { mutableStateOf(false) }
@@ -97,10 +103,10 @@ fun ChecklistItemCard(
         item.imageUri.isNullOrBlank()
 
     val cardColor by animateColorAsState(
-        targetValue = if (item.isCompleted) {
-            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
-        } else {
-            MaterialTheme.colorScheme.surface
+        targetValue = when {
+            isSelected -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+            item.isCompleted -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
+            else -> MaterialTheme.colorScheme.surface
         },
         animationSpec = tween(durationMillis = 200),
         label = "itemCardColor"
@@ -110,17 +116,39 @@ fun ChecklistItemCard(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
+            .border(
+                width = if (isSelected) 2.dp else 1.dp,
+                color = if (isSelected) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.outline.copy(
+                        alpha = if (item.isCompleted) 0.2f else 0.45f
+                    )
+                },
+                shape = RoundedCornerShape(12.dp)
+            )
             .semantics {
                 contentDescription = checkControlDescription
                 stateDescription = checkControlState
+                selected = isSelected
             }
-            .clickable(role = Role.Checkbox) {
-                onProgressChange(if (item.isCompleted) 0 else item.completedChecks + 1)
-            }
-            .border(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.outline.copy(alpha = if (item.isCompleted) 0.2f else 0.45f),
-                shape = RoundedCornerShape(12.dp)
+            .combinedClickable(
+                role = Role.Checkbox,
+                onLongClickLabel = if (onLongClick == null) null else stringResource(
+                    if (isSelected) {
+                        R.string.deselect_checklist_item_desc
+                    } else {
+                        R.string.select_checklist_item_desc
+                    }
+                ),
+                onClick = {
+                    if (onSelectionClick != null) {
+                        onSelectionClick()
+                    } else {
+                        onProgressChange(if (item.isCompleted) 0 else item.completedChecks + 1)
+                    }
+                },
+                onLongClick = onLongClick
             ),
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = cardColor),

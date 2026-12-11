@@ -27,7 +27,7 @@ carry the details that make it useful.
   remain alphabetically ordered.
 - Sort checklists by title, due date, last edit, creation date, or last opened
   time in either ascending or descending order; the chosen sort is remembered.
-- Long-press a checklist in the overview to select multiple checklists for deletion.
+- Long-press a checklist or item to select multiple entries for deletion.
 - Set date-and-time reminders or location-proximity reminders.
 - Automatically reset checklist items daily, weekly, or monthly, with a chosen
   reset time and (for weekly/monthly schedules) weekday or day of the month.

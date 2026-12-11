@@ -111,6 +111,17 @@ class ChecklistDetailViewModel(
         }
     }
 
+    fun setItemsCompleted(items: List<ChecklistItem>, completed: Boolean) {
+        viewModelScope.launch {
+            items.forEach { item ->
+                repository.setItemCheckCount(
+                    id = item.id,
+                    completedChecks = if (completed) item.requiredChecks else 0
+                )
+            }
+        }
+    }
+
     fun addItem(
         title: String,
         description: String,
@@ -174,6 +185,12 @@ class ChecklistDetailViewModel(
     fun deleteItem(id: Long) {
         viewModelScope.launch {
             repository.deleteItem(id)
+        }
+    }
+
+    fun deleteItems(ids: Set<Long>) {
+        viewModelScope.launch {
+            ids.forEach { repository.deleteItem(it) }
         }
     }
 
