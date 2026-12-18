@@ -118,8 +118,12 @@
     <string name="select_checklist_item_desc">Select item</string>
     <string name="deselect_checklist_item_desc">Deselect item</string>
     <string name="delete_selected_checklist_items_desc">Delete selected items</string>
+    <string name="move_selected_checklist_items_desc">Move selected items to another checklist</string>
     <string name="dialog_title_delete_selected_checklist_items">Delete selected items?</string>
     <string name="dialog_msg_delete_selected_checklist_items">Delete %1$d selected items? This cannot be undone.</string>
+    <string name="dialog_title_move_checklist_items">Move checklist items</string>
+    <string name="no_other_checklists_to_move">There are no other checklists to move items to.</string>
+    <string name="action_move">Move</string>
     <string name="item_sort_by_name">Sort by name</string>
     <string name="item_sort_by_creation">Sort by creation</string>
     <string name="item_sort_by_tag">Sort by tag</string>
@@ -156,6 +160,7 @@
     <string name="menu_view_photo">View Photo</string>
     <string name="menu_edit_item">Edit Item</string>
     <string name="menu_delete_item">Delete Item</string>
+    <string name="menu_move_item">Move to another checklist</string>
 
     <!-- Dialogs: Edit / Create Checklist -->
     <string name="dialog_title_new_checklist">New Checklist</string>
@@ -304,4 +309,8 @@
     <string name="drive_consent_not_now">Not now</string>
     <string name="drive_auth_failed_title">Google Drive unavailable</string>
     <string name="drive_auth_failed_message">Drive access was not granted. You can enable backup or reconnect later in Settings.</string>
+    <plurals name="dialog_msg_move_checklist_items">
+        <item quantity="one">Choose a destination for %1$d item:</item>
+        <item quantity="other">Choose a destination for %1$d items:</item>
+    </plurals>
 </resources>

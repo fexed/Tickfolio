@@ -10,6 +10,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,9 +21,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -30,6 +33,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.DriveFileMove
 import androidx.compose.material.icons.automirrored.filled.PlaylistAddCheck
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Alarm
@@ -70,6 +74,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -90,8 +95,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.pluralStringResource
 import com.fexed.checklist.R
 import com.fexed.checklist.data.model.ChecklistItem
+import com.fexed.checklist.data.model.Checklist
 import com.fexed.checklist.data.preferences.ChecklistItemSortOption
 import com.fexed.checklist.ui.components.ChecklistItemCard
 import com.fexed.checklist.ui.components.EditChecklistDialog
@@ -103,6 +110,7 @@ import com.fexed.checklist.ui.components.tagColorFor
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -115,6 +123,7 @@ fun ChecklistDetailScreen(
     val app = context.applicationContext as ChecklistApplication
     val coroutineScope = rememberCoroutineScope()
     val uiState by viewModel.uiState.collectAsState()
+    val allChecklists by viewModel.allChecklists.collectAsState()
 
     var showAddItemSheet by remember { mutableStateOf(false) }
     var editingItem by remember { mutableStateOf<ChecklistItem?>(null) }
@@ -123,7 +132,10 @@ fun ChecklistDetailScreen(
     var showReminderDialog by remember { mutableStateOf(false) }
     var showDeleteConfirmDialog by remember { mutableStateOf(false) }
     var showDeleteSelectedItemsDialog by remember { mutableStateOf(false) }
+    var showMoveItemsDialog by remember { mutableStateOf(false) }
     var selectedItemIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
+    var movingItemIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
+    var selectedDestinationChecklistId by remember { mutableStateOf<Long?>(null) }
     var searchActive by remember { mutableStateOf(false) }
     var menuExpanded by remember { mutableStateOf(false) }
     val isItemSelectionMode = selectedItemIds.isNotEmpty()
@@ -148,6 +160,10 @@ fun ChecklistDetailScreen(
 
     val checklistWithItems = uiState.checklistWithItems
     val checklist = checklistWithItems?.checklist
+    val moveTargets = allChecklists
+        .map { it.checklist }
+        .filter { it.id != checklist?.id }
+        .sortedBy { it.title.lowercase(Locale.ROOT) }
     val visibleItems = uiState.filteredItems
     val visibleItemIds = visibleItems.map { it.id }
     val selectedItems = checklistWithItems?.items
@@ -287,6 +303,21 @@ fun ChecklistDetailScreen(
                                     tint = MaterialTheme.colorScheme.onBackground
                                 )
                             }
+                        }
+                        IconButton(
+                            onClick = {
+                                movingItemIds = selectedItemIds
+                                selectedDestinationChecklistId = null
+                                showMoveItemsDialog = true
+                            }
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.DriveFileMove,
+                                contentDescription = stringResource(
+                                    R.string.move_selected_checklist_items_desc
+                                ),
+                                tint = MaterialTheme.colorScheme.onBackground
+                            )
                         }
                         IconButton(onClick = { showDeleteSelectedItemsDialog = true }) {
                             Icon(
@@ -768,6 +799,11 @@ fun ChecklistDetailScreen(
                                     viewModel.deleteItem(item.id)
                                     selectedItemIds = selectedItemIds - item.id
                                 },
+                                onMove = {
+                                    movingItemIds = setOf(item.id)
+                                    selectedDestinationChecklistId = null
+                                    showMoveItemsDialog = true
+                                },
                                 onViewImage = { imagePath ->
                                     viewingImageItem = Pair(imagePath, item.title)
                                 },
@@ -930,6 +966,27 @@ fun ChecklistDetailScreen(
         )
     }
 
+    if (showMoveItemsDialog) {
+        MoveChecklistItemsDialog(
+            itemCount = movingItemIds.size,
+            checklists = moveTargets,
+            selectedChecklistId = selectedDestinationChecklistId,
+            onChecklistSelected = { selectedDestinationChecklistId = it },
+            onDismiss = {
+                showMoveItemsDialog = false
+                movingItemIds = emptySet()
+            },
+            onMove = {
+                selectedDestinationChecklistId?.let { destinationId ->
+                    viewModel.moveItems(movingItemIds, destinationId)
+                    selectedItemIds = selectedItemIds - movingItemIds
+                    movingItemIds = emptySet()
+                    showMoveItemsDialog = false
+                }
+            }
+        )
+    }
+
     // Reminder Configuration Dialog
     if (showReminderDialog && checklist != null) {
         ReminderConfigDialog(
@@ -984,4 +1041,82 @@ fun ChecklistDetailScreen(
     }
 
 }
+}
+
+@Composable
+private fun MoveChecklistItemsDialog(
+    itemCount: Int,
+    checklists: List<Checklist>,
+    selectedChecklistId: Long?,
+    onChecklistSelected: (Long) -> Unit,
+    onDismiss: () -> Unit,
+    onMove: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.dialog_title_move_checklist_items)) },
+        text = {
+            Column {
+                Text(
+                    pluralStringResource(
+                        R.plurals.dialog_msg_move_checklist_items,
+                        itemCount,
+                        itemCount
+                    )
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                if (checklists.isEmpty()) {
+                    Text(
+                        text = stringResource(R.string.no_other_checklists_to_move),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                } else {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(max = 320.dp)
+                            .verticalScroll(rememberScrollState())
+                    ) {
+                        checklists.forEach { destination ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { onChecklistSelected(destination.id) }
+                                    .padding(vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                RadioButton(
+                                    selected = selectedChecklistId == destination.id,
+                                    onClick = { onChecklistSelected(destination.id) }
+                                )
+                                Text(
+                                    text = destination.title,
+                                    modifier = Modifier.padding(start = 8.dp),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = onMove,
+                enabled = selectedChecklistId != null && checklists.any {
+                    it.id == selectedChecklistId
+                }
+            ) {
+                Text(stringResource(R.string.action_move))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.action_cancel))
+            }
+        },
+        containerColor = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(16.dp)
+    )
 }

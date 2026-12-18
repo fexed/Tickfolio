@@ -118,8 +118,12 @@
     <string name="select_checklist_item_desc">Seleziona elemento</string>
     <string name="deselect_checklist_item_desc">Deseleziona elemento</string>
     <string name="delete_selected_checklist_items_desc">Elimina gli elementi selezionati</string>
+    <string name="move_selected_checklist_items_desc">Sposta gli elementi selezionati in un’altra checklist</string>
     <string name="dialog_title_delete_selected_checklist_items">Eliminare gli elementi selezionati?</string>
     <string name="dialog_msg_delete_selected_checklist_items">Eliminare %1$d elementi selezionati? L’operazione è irreversibile.</string>
+    <string name="dialog_title_move_checklist_items">Sposta elementi</string>
+    <string name="no_other_checklists_to_move">Non ci sono altre checklist in cui spostare gli elementi.</string>
+    <string name="action_move">Sposta</string>
     <string name="item_sort_by_name">Ordina per nome</string>
     <string name="item_sort_by_creation">Ordina per creazione</string>
     <string name="item_sort_by_tag">Ordina per tag</string>
@@ -156,6 +160,7 @@
     <string name="menu_view_photo">Visualizza foto</string>
     <string name="menu_edit_item">Modifica elemento</string>
     <string name="menu_delete_item">Elimina elemento</string>
+    <string name="menu_move_item">Sposta in un’altra checklist</string>
 
     <!-- Finestre: modifica e creazione checklist -->
     <string name="dialog_title_new_checklist">Nuova checklist</string>
@@ -304,4 +309,8 @@
     <string name="drive_consent_not_now">Non ora</string>
     <string name="drive_auth_failed_title">Google Drive non disponibile</string>
     <string name="drive_auth_failed_message">L’accesso a Drive non è stato concesso. Puoi attivare il backup o riconnetterti più tardi dalle Impostazioni.</string>
+    <plurals name="dialog_msg_move_checklist_items">
+        <item quantity="one">Scegli una checklist di destinazione per %1$d elemento:</item>
+        <item quantity="other">Scegli una checklist di destinazione per %1$d elementi:</item>
+    </plurals>
 </resources>

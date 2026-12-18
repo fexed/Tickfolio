@@ -132,6 +132,27 @@ interface ChecklistDao {
     @Update
     suspend fun updateItem(item: ChecklistItem)
 
+    @Transaction
+    suspend fun moveItemsToChecklist(
+        itemIds: List<Long>,
+        destinationChecklistId: Long,
+        updatedAt: Long
+    ) {
+        require(getChecklistById(destinationChecklistId) != null) {
+            "Destination checklist $destinationChecklistId does not exist"
+        }
+        itemIds.forEach { id ->
+            getItemById(id)?.let { item ->
+                updateItem(
+                    item.copy(
+                        checklistId = destinationChecklistId,
+                        updatedAt = maxOf(updatedAt, item.updatedAt + 1)
+                    )
+                )
+            }
+        }
+    }
+
     @Delete
     suspend fun deleteItem(item: ChecklistItem)
 

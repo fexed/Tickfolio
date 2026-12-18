@@ -81,6 +81,12 @@ class ChecklistDetailViewModel(
         initialValue = DetailUiState()
     )
 
+    val allChecklists: StateFlow<List<ChecklistWithItems>> = repository.allChecklists.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = emptyList()
+    )
+
     fun onTagSelected(tag: String?) {
         _selectedTag.value = tag
     }
@@ -191,6 +197,12 @@ class ChecklistDetailViewModel(
     fun deleteItems(ids: Set<Long>) {
         viewModelScope.launch {
             ids.forEach { repository.deleteItem(it) }
+        }
+    }
+
+    fun moveItems(ids: Set<Long>, destinationChecklistId: Long) {
+        viewModelScope.launch {
+            repository.moveItems(ids, destinationChecklistId)
         }
     }
 

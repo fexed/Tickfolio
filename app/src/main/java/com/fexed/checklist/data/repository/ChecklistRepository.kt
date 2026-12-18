@@ -236,6 +236,15 @@ class ChecklistRepository(
         )
     }
 
+    suspend fun moveItems(ids: Set<Long>, destinationChecklistId: Long) {
+        if (ids.isEmpty()) return
+        checklistDao.moveItemsToChecklist(
+            itemIds = ids.toList(),
+            destinationChecklistId = destinationChecklistId,
+            updatedAt = System.currentTimeMillis()
+        )
+    }
+
     suspend fun deleteItem(id: Long) {
         checklistDao.deleteItemWithTombstone(id, System.currentTimeMillis())
     }
