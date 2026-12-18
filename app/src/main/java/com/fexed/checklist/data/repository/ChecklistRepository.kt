@@ -310,6 +310,10 @@ class ChecklistRepository(
         appPreferences.setTagColor(tag, colorArgb)
     }
 
+    suspend fun assignTagColor(tag: String, colorArgb: Int) {
+        appPreferences.setTagColor(tag, colorArgb, isNewAssignment = true)
+    }
+
     suspend fun setTagColors(tagColors: Map<String, TagColorRecord>) {
         appPreferences.setTagColors(tagColors)
     }

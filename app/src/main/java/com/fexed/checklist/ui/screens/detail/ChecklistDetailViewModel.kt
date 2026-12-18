@@ -7,15 +7,21 @@ import com.fexed.checklist.data.model.ChecklistItem
 import com.fexed.checklist.data.model.ChecklistRecurrence
 import com.fexed.checklist.data.model.ChecklistWithItems
 import com.fexed.checklist.data.model.normalizeTags
+import com.fexed.checklist.data.model.tagKey
 import com.fexed.checklist.data.preferences.TagColorRecord
 import com.fexed.checklist.data.preferences.ChecklistItemSortOption
 import com.fexed.checklist.data.repository.ChecklistRepository
+import com.fexed.checklist.ui.components.nextTagColor
+import com.fexed.checklist.ui.components.tagColorFor
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 data class DetailUiState(
     val checklistWithItems: ChecklistWithItems? = null,
@@ -49,6 +55,7 @@ class ChecklistDetailViewModel(
     private val repository: ChecklistRepository
 ) : ViewModel() {
 
+    private val tagColorAssignmentMutex = Mutex()
     private val _selectedTag = MutableStateFlow<String?>(null)
     private val _searchQuery = MutableStateFlow("")
     private val _hideCompleted = MutableStateFlow(false)
@@ -139,6 +146,7 @@ class ChecklistDetailViewModel(
         dueRecurrenceFrequency: ChecklistRecurrence?
     ) {
         viewModelScope.launch {
+            assignColorsForNewTags(tags)
             repository.addItem(
                 checklistId = checklistId,
                 title = title,
@@ -165,6 +173,7 @@ class ChecklistDetailViewModel(
         dueRecurrenceFrequency: ChecklistRecurrence?
     ) {
         viewModelScope.launch {
+            assignColorsForNewTags(tags)
             val completedChecks = item.completedChecks.coerceIn(0, requiredChecks)
             repository.updateItem(
                 item.copy(
@@ -191,6 +200,33 @@ class ChecklistDetailViewModel(
     fun deleteItem(id: Long) {
         viewModelScope.launch {
             repository.deleteItem(id)
+        }
+    }
+
+    private suspend fun assignColorsForNewTags(tags: List<String>) {
+        tagColorAssignmentMutex.withLock {
+            val existingTags = repository.allChecklists.first()
+                .flatMap { checklist -> checklist.items.flatMap { it.tags } }
+            val existingTagKeys = existingTags.mapTo(mutableSetOf(), ::tagKey)
+            val colors = repository.userPreferences.first().tagColors
+            val existingColors = colors.values.map { it.colorArgb }.toMutableList()
+            existingTags
+                .distinctBy(::tagKey)
+                .filter { colors[tagKey(it)] == null }
+                .forEach { existingColors += tagColorFor(it, colors) }
+            var lastAddedColor = colors.values.maxByOrNull {
+                it.assignedAt.takeIf { assignedAt -> assignedAt > 0L } ?: it.updatedAt
+            }?.colorArgb
+
+            normalizeTags(tags).forEach { tag ->
+                val key = tagKey(tag)
+                if (key !in existingTagKeys && colors[key] == null) {
+                    val color = nextTagColor(existingColors, lastAddedColor)
+                    repository.assignTagColor(tag, color)
+                    existingColors += color
+                    lastAddedColor = color
+                }
+            }
         }
     }
 

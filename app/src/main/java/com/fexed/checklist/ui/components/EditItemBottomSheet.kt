@@ -822,7 +822,7 @@ private fun TagColorPickerDialog(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                TagColorPalette.forEach { colorArgb ->
+                TagColorPaletteChromatic.forEach { colorArgb ->
                     Box(
                         modifier = Modifier
                             .size(40.dp)

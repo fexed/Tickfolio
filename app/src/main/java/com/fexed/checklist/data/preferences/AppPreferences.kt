@@ -19,7 +19,8 @@ val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "ch
 
 data class TagColorRecord(
     val colorArgb: Int,
-    val updatedAt: Long
+    val updatedAt: Long,
+    val assignedAt: Long = updatedAt
 )
 
 data class MyDaySelection(
@@ -235,7 +236,7 @@ class AppPreferences(private val context: Context) {
         }
     }
 
-    suspend fun setTagColor(tag: String, colorArgb: Int) {
+    suspend fun setTagColor(tag: String, colorArgb: Int, isNewAssignment: Boolean = false) {
         val key = tagKey(tag)
         require(key.isNotEmpty()) { "Tag must not be blank" }
         context.dataStore.edit { prefs ->
@@ -244,9 +245,16 @@ class AppPreferences(private val context: Context) {
                 .orEmpty()
                 .toMutableMap()
             val now = System.currentTimeMillis()
+            val existing = colors[key]
+            val updatedAt = maxOf(now, (existing?.updatedAt ?: 0L) + 1)
             colors[key] = TagColorRecord(
                 colorArgb = colorArgb,
-                updatedAt = maxOf(now, (colors[key]?.updatedAt ?: 0L) + 1)
+                updatedAt = updatedAt,
+                assignedAt = if (isNewAssignment) {
+                    updatedAt
+                } else {
+                    existing?.assignedAt?.takeIf { it > 0L } ?: existing?.updatedAt ?: updatedAt
+                }
             )
             prefs[KEY_TAG_COLORS] = gson.toJson(colors)
         }
